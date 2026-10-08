@@ -10,11 +10,7 @@
 
 ---
 
-![Stats](https://stats.siykt.me/api?username=Siykt&include_all_commits=true&hide_border=true)
-
-![Langs](https://stats.siykt.me/api/top-langs/?username=Siykt&layout=compact&count_private=true&hide=html,css,less,scss&hide_border=true)
-
-![](https://count.getloli.com/@Siykt?name=Saint+Ridge&theme=rule34&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto)
+<div align="center"> <img height="165" alt="GitHub stats" src="https://stats.siykt.me/api?username=Siykt&include_all_commits=true&hide_border=true" /> <img height="165" alt="Top languages" src="https://stats.siykt.me/api/top-langs/?username=Siykt&layout=compact&count_private=true&hide=html,css,less,scss&hide_border=true" /> </div> <div align="center"> <img alt="Visits" src="https://count.getloli.com/@Siykt?name=Saint+Ridge&theme=rule34&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto" /> </div>
 
 ## Focus
 
