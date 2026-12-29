@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://saint-ridge.com/sitemap.xml
