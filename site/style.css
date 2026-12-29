@@ -166,7 +166,8 @@ nav a,
   display: block;
 }
 nav {
-  gap: 50px;
+  gap: clamp(20px, 3vw, 50px);
+  white-space: nowrap;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -1029,6 +1030,21 @@ html[lang='en'] .tile strong {
   }
   #gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 761px) and (max-width: 1230px) {
+  nav {
+    position: static;
+    transform: none;
+    gap: clamp(16px, 2.3vw, 28px);
+  }
+}
+@media (min-width: 761px) and (max-width: 830px) {
+  nav a {
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 16px;
   }
 }
 @media (max-width: 760px) {
