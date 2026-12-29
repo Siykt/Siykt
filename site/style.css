@@ -1296,7 +1296,8 @@ html[lang='en'] .tile strong {
     font-size: 14px;
   }
   .aboutLinks {
-    gap: 21px;
+    flex-wrap: wrap;
+    gap: 12px 21px;
     margin-top: 25px;
   }
   .sigil,
