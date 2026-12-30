@@ -12,7 +12,7 @@ const duration = (n) => Math.floor(n / 60) + ':' + number(n % 60)
 const titles = Array.from(document.querySelectorAll('[data-en]'))
 titles.forEach((t) => (t.dataset.zh = t.textContent))
 const strings = {
-  games: ['独立游戏作品', 'Indie games'],
+  scenes: ['切换背景作品', 'Choose a background'],
   menu: ['菜单', 'Menu'],
   back: ['上一个游戏', 'Previous game'],
   nextGame: ['下一个游戏', 'Next game'],
@@ -30,32 +30,97 @@ try {
 } catch {}
 const data = games.map((g) => g.clips.map((c) => ({ game: g, id: c[0], length: c[1], label: c.slice(2) })))
 const library = [...data.map((list) => list[0]), ...data.flatMap((list) => list.slice(1))]
-function setArt(game) {
-  const stage = el('stage')
-  stage.style.setProperty('--mob', game.mobile)
-  stage.style.setProperty('--pos', game.position)
-  const existing = stage.lastElementChild
+// The cover cycles independently of the selected game. Load only the next illustration.
+const scenes = ['dust', 'minute', 'harbor', 'blade', 'rift', 'mimic'].map((id) =>
+  games.find((game) => game.id === id),
+)
+let sceneIndex = 0,
+  sceneTimer,
+  sceneVisible = true,
+  paused = reduced.matches || !!navigator.connection?.saveData
+const art = el('stage')
+const sceneButtons = scenes.map((game, i) => {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.onclick = () => setScene(i)
+  el('scenes').append(button)
+  return button
+})
+function sceneLabels() {
+  const game = scenes[sceneIndex]
+  el('sceneName').textContent = T(game.title)
+  el('sceneLink').href = url(game)
+  sceneButtons.forEach((b, i) => {
+    b.setAttribute('aria-label', T(scenes[i].title))
+    b.setAttribute('aria-pressed', i === sceneIndex)
+    b.title = T(scenes[i].title)
+  })
+  el('cycle').innerHTML = symbol(paused ? 'play' : 'pause')
+  el('cycle').setAttribute(
+    'aria-label',
+    paused ? T(['播放背景轮播', 'Play slideshow']) : T(['暂停背景轮播', 'Pause slideshow']),
+  )
+}
+function schedule() {
+  clearTimeout(sceneTimer)
+  if (!paused && sceneVisible && !document.hidden && !player.open)
+    sceneTimer = setTimeout(() => setScene((sceneIndex + 1) % scenes.length), 9500)
+}
+function setScene(i) {
+  const game = scenes[i],
+    seq = ++loadSeq
   const path = 'art/' + game.id + '.webp'
-  const seq = ++loadSeq
-  if (existing.getAttribute('src') === path) return
-  const next = new Image()
-  next.alt = ''
-  next.onload = () => {
+  clearTimeout(sceneTimer)
+  if (art.lastElementChild.getAttribute('src') === path) {
+    schedule()
+    return
+  }
+  const img = new Image()
+  img.alt = ''
+  img.style.setProperty('--pos', game.position)
+  img.style.setProperty('--mob', game.mobile)
+  img.onload = () => {
     if (seq !== loadSeq) return
-    next.classList.add('show')
-    stage.append(next)
+    sceneIndex = i
+    sceneLabels()
+    img.classList.add('show')
+    art.append(img)
     setTimeout(
       () => {
-        if (next.isConnected) while (next.previousElementSibling) next.previousElementSibling.remove()
+        if (img.isConnected) while (img.previousElementSibling) img.previousElementSibling.remove()
       },
-      reduced.matches ? 0 : 590,
+      reduced.matches ? 0 : 1250,
     )
+    schedule()
   }
-  next.onerror = () => {
-    if (!next.src.endsWith('-sm.webp')) next.src = 'art/' + game.id + '-sm.webp'
+  img.onerror = () => {
+    if (!img.src.endsWith('-sm.webp')) img.src = 'art/' + game.id + '-sm.webp'
+    else if (seq === loadSeq) schedule()
   }
-  next.src = path
+  img.src = path
 }
+el('cycle').onclick = () => {
+  paused = !paused
+  if (paused) loadSeq++
+  sceneLabels()
+  schedule()
+}
+reduced.addEventListener('change', () => {
+  if (reduced.matches) {
+    paused = true
+    sceneLabels()
+    schedule()
+  }
+})
+new IntersectionObserver(([entry]) => {
+  sceneVisible = entry.isIntersecting
+  schedule()
+}).observe(el('about'))
+document.addEventListener('visibilitychange', schedule)
+el('sceneLink').addEventListener('focus', () => clearTimeout(sceneTimer))
+el('sceneLink').addEventListener('blur', schedule)
+el('sceneLink').addEventListener('mouseenter', () => clearTimeout(sceneTimer))
+el('sceneLink').addEventListener('mouseleave', schedule)
 function alignRail(smooth) {
   const item = rail.children[current]
   if (rail.scrollWidth > rail.clientWidth) {
@@ -71,7 +136,12 @@ function choose(i, { update = true, animate = true } = {}) {
   current = (i + games.length) % games.length
   const game = games[current]
   el('games').dataset.game = game.id
-  setArt(game)
+  const clip = data[current][0]
+  el('tip').textContent = T(game.tip)
+  el('poster').src = 'posters/' + clip.id + '.jpg'
+  el('preview').setAttribute('aria-label', T(['观看', 'Watch ']) + T(game.title) + ' · ' + T(clip.label))
+  el('take').textContent = T(clip.label)
+  el('duration').textContent = duration(clip.length)
   el('name').textContent = T(game.title)
   el('alias').textContent = game.title[1 - locale].toUpperCase()
   el('hook').textContent = T(game.hook)
@@ -83,7 +153,10 @@ function choose(i, { update = true, animate = true } = {}) {
     '<svg class="gameIcon" aria-hidden="true"><use href="#diamond"/></svg>' +
     T(game.genre) +
     '<i></i>' +
-    T(game.theme)
+    T(game.theme) +
+    '<span class="version">v' +
+    game.version +
+    '</span>'
   Array.from(rail.children).forEach((e, n) => e.setAttribute('aria-pressed', n === current))
   alignRail(animate)
   if (animate && changed && !reduced.matches)
@@ -94,6 +167,7 @@ function choose(i, { update = true, animate = true } = {}) {
       ],
       { duration: 360, easing: 'ease-out' },
     )
+  if (update && el('games').getBoundingClientRect().top > innerHeight * 0.38) el('games').scrollIntoView()
   if (update)
     try {
       history.replaceState(null, '', '#' + game.slug)
@@ -166,6 +240,7 @@ function showFilm(id) {
   video.src = 'films/' + id + '.mp4'
   video.setAttribute('aria-label', T(clip.game.title) + ' · ' + T(clip.label))
   if (!player.open) player.showModal()
+  schedule()
   el('queue')
     .querySelector('[aria-pressed=true]')
     .scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
@@ -173,7 +248,8 @@ function showFilm(id) {
 }
 function language() {
   langAttr.lang = locale ? 'en' : 'zh-Hans'
-  document.title = T(['Saint Ridge · 独立游戏与交互实验', 'Saint Ridge · Indie Games & Experiments'])
+  sceneLabels()
+  document.querySelector('.labStill').setAttribute('aria-label', T(['机械臂点灯', 'Robot Arm']))
   for (const e of titles) e.textContent = locale ? e.dataset.en : e.dataset.zh
   for (const [key, pair] of Object.entries(strings)) el(key).setAttribute('aria-label', T(pair))
   document.querySelector('.to-top').setAttribute('aria-label', T(['回到顶部', 'Back to top']))
@@ -192,15 +268,12 @@ function menu(open) {
   el('menu').setAttribute('aria-expanded', open)
   el('menu').innerHTML = symbol(open ? 'cross' : 'hamburger')
 }
+const sections = Array.from(document.querySelectorAll('main > section'))
 function scrollState() {
   const midway = Math.min(innerHeight * 0.36, 260)
-  const active =
-    el('about').getBoundingClientRect().top < midway ||
-    scrollY + innerHeight >= document.documentElement.scrollHeight - 3
-      ? 'about'
-      : el('films').getBoundingClientRect().top < midway
-        ? 'films'
-        : 'games'
+  let active = 'about'
+  for (const section of sections) if (section.getBoundingClientRect().top < midway) active = section.id
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 3) active = 'films'
   for (const a of el('nav').children) {
     if (a.dataset.block === active) a.setAttribute('aria-current', 'location')
     else a.removeAttribute('aria-current')
@@ -211,7 +284,7 @@ function route() {
   const i = games.findIndex((g) => g.slug === location.hash.slice(1))
   if (i >= 0) {
     choose(i, { animate: false, update: false })
-    window.scrollTo(0, 0)
+    el('games').scrollIntoView({ block: 'start', behavior: 'instant' })
   }
 }
 el('menu').onclick = () => menu(el('menu').getAttribute('aria-expanded') !== 'true')
@@ -225,7 +298,7 @@ el('lang').onclick = () => {
     localStorage.setItem('ridge-language', locale ? 'en' : 'zh')
   } catch {}
 }
-el('watch').onclick = () => showFilm(games[current].id)
+el('preview').onclick = el('watch').onclick = () => showFilm(data[current][0].id)
 el('closePlayer').onclick = () => player.close()
 player.addEventListener('click', (e) => {
   const b = player.getBoundingClientRect()
@@ -244,6 +317,7 @@ video.onerror = () => {
   ])
 }
 player.addEventListener('close', () => {
+  schedule()
   video.pause()
   video.removeAttribute('src')
   video.removeAttribute('poster')
@@ -267,7 +341,8 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (
-    el('games').getBoundingClientRect().bottom < innerHeight * 0.48 ||
+    el('games').getBoundingClientRect().top > innerHeight * 0.54 ||
+    el('games').getBoundingClientRect().bottom < innerHeight * 0.38 ||
     e.target.closest('select,input,textarea,video')
   )
     return

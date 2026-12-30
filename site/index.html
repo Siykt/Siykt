@@ -6,20 +6,20 @@
     <meta name="theme-color" content="#0a1015" />
     <meta
       name="description"
-      content="Saint Ridge 独立游戏与交互实验。在线试玩《第十三分钟》《霓虹断层》《宝箱饿了》《回鞘之前》《零时港》《逐尘路》，观看实机演示。"
+      content="Siykt 的个人网站。六款独立游戏、MuJoCo 物理实验室、具身智能数据文档，以及我在数据工程和量化策略上的研究。"
     />
-    <meta property="og:title" content="Saint Ridge · 独立游戏" />
+    <meta property="og:title" content="Siykt · Saint Ridge" />
     <meta
       property="og:description"
-      content="从黄昏的钟表城，到最后一班渡船。六款独立游戏，打开浏览器即可试玩。"
+      content="我做独立游戏，也搭建数据系统。来玩我的六款游戏，看看我用 MuJoCo 做的实验。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://saint-ridge.com/" />
-    <meta property="og:image" content="https://saint-ridge.com/art/social.jpg" />
+    <meta property="og:image" content="https://saint-ridge.com/art/siykt.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>Saint Ridge · 独立游戏与交互实验</title>
+    <title>Siykt · Saint Ridge</title>
     <link rel="icon" href="ridge.svg" />
-    <link rel="preload" href="art/minute.webp" as="image" />
+    <link rel="preload" href="art/dust.webp" as="image" />
     <link rel="stylesheet" href="style.css" />
     <script src="library.js" defer></script>
     <script src="main.js" defer></script>
@@ -65,18 +65,33 @@
             stroke="none"
           />
         </symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></symbol>
+        <symbol id="flask" viewBox="0 0 24 24">
+          <path d="M9 3h6m-5 0v7L4 19q-1 2 1.5 2h13q2.5 0 1.5-2l-6-9V3m-6.5 11q2.5-1 5 0t4 0" />
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" />
+        </symbol>
+        <symbol id="signal" viewBox="0 0 24 24"><path d="M2 13h4l3-9 5 16 3-11 2 4h3" /></symbol>
+        <symbol id="stack" viewBox="0 0 24 24">
+          <path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5" />
+        </symbol>
+        <symbol id="bulb" viewBox="0 0 24 24">
+          <path d="M9 17h6c0-3 4-4 4-9a7 7 0 1 0-14 0c0 5 4 6 4 9zm1 4h4" />
+        </symbol>
       </defs>
     </svg>
     <header id="top">
       <div class="wrap head">
-        <a class="brand" href="#games" aria-label="Saint Ridge"
+        <a class="brand" href="#about" aria-label="Saint Ridge"
           ><img src="ridge.svg" alt="" width="55" height="40" /><span>Saint Ridge</span></a
         >
         <nav id="nav">
-          <a data-block="games" href="#games" aria-current="location" data-en="Games">游戏作品</a>
-          <a data-block="films" href="#films" data-en="Screening Room">实机影厅</a>
-          <a href="./lab.html" data-en="Physics Lab">物理实验室</a>
-          <a data-block="about" href="#about" data-en="About">关于我</a>
+          <a data-block="about" href="#about" aria-current="location" data-en="About">关于我</a>
+          <a data-block="games" href="#games" data-en="Games">游戏作品</a>
+          <a data-block="lab" href="#lab" data-en="Lab">物理实验室</a>
+          <a data-block="research" href="#research" data-en="Research">技术研究</a>
+          <a data-block="films" href="#films" data-en="Films">实机影厅</a>
         </nav>
         <div class="utility">
           <a
@@ -98,18 +113,72 @@
       </div>
     </header>
     <main>
-      <section id="games" aria-label="独立游戏作品">
-        <div class="stage" id="stage" aria-hidden="true">
-          <img id="landscape" fetchpriority="high" src="art/minute.webp" alt="" />
+      <section id="about" aria-labelledby="hello">
+        <div id="stage" class="stage" aria-hidden="true">
+          <img src="art/dust.webp" fetchpriority="high" alt="" style="--pos: 76%; --mob: 79%" />
         </div>
         <div class="tint"></div>
-        <div class="specks" id="specks" aria-hidden="true"></div>
-        <div class="wrap showcase">
+        <div id="specks" class="specks" aria-hidden="true"></div>
+        <div class="wrap welcome">
+          <div class="profile">
+            <div class="kicker"><i></i>INDEPENDENT DEVELOPER</div>
+            <h1 id="hello"><span data-en="Hi, I’m">你好，我是</span> <em>Siykt</em></h1>
+            <p data-en="I build data systems and study embodied AI and quantitative strategies.">
+              我做数据系统，研究具身智能和量化策略。
+            </p>
+            <p data-en="When I make games, I like to build a world around a single rule.">
+              做独立游戏时，我喜欢用一条规则搭出一个世界。
+            </p>
+            <div class="ctas">
+              <a class="btn gold" href="#games"
+                ><span data-en="Explore games">探索游戏</span><svg class="down"><use href="#right" /></svg
+              ></a>
+              <a class="btn glass" href="./lab.html"
+                ><svg><use href="#flask" /></svg><span data-en="Physics Lab">物理实验室</span></a
+              >
+            </div>
+          </div>
+          <div class="sceneControls">
+            <div class="sceneStrip">
+              <div id="scenes" role="group"></div>
+              <button id="cycle" aria-label="暂停背景轮播">
+                <svg><use href="#pause" /></svg>
+              </button>
+            </div>
+            <a id="sceneLink" href="https://dustward.saint-ridge.com/" target="_blank" rel="noopener">
+              <svg><use href="#pad" /></svg><span data-en="Play">试玩</span
+              ><strong id="sceneName">逐尘路</strong><svg class="tiny"><use href="#out" /></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+      <section id="games" class="wrap section" aria-labelledby="works">
+        <div class="section-head">
+          <div>
+            <div class="kicker"><i></i><span data-en="SELECTED WORKS">INDIE GAMES</span></div>
+            <h2 id="works" data-en="Indie Games">独立游戏</h2>
+          </div>
+          <div class="switch">
+            <div class="count"><span id="number">01</span><i></i>06</div>
+            <button class="round prev" id="back" aria-label="上一个游戏">
+              <svg><use href="#next" /></svg>
+            </button>
+            <button class="round" id="nextGame" aria-label="下一个游戏">
+              <svg><use href="#next" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="rail" role="group" aria-label="选择游戏"></div>
+        <div class="showcase">
           <div class="focus">
             <div class="copy" id="copy" aria-live="polite" aria-atomic="true">
-              <div class="kicker"><i></i><span id="alias">THE THIRTEENTH MINUTE</span></div>
-              <h1 id="name">第十三分钟</h1>
-              <p id="hook">你有十二分钟偷走皇宫里的太阳。<br />每次失败，上一次的你都会留下来。</p>
+              <div class="meta" id="meta"></div>
+              <h3 id="name">第十三分钟</h3>
+              <div id="alias">THE THIRTEENTH MINUTE</div>
+              <p id="hook">十二分钟，偷走皇宫里的太阳。<br />让刚才的自己引开守卫，踩着他的影子跃进宝库。</p>
+              <p class="tryTip">
+                <svg><use href="#bulb" /></svg><span id="tip"></span>
+              </p>
             </div>
             <div class="ctas">
               <a
@@ -125,21 +194,13 @@
               </button>
             </div>
           </div>
-          <div class="deck">
-            <div class="markers">
-              <div class="meta" id="meta"></div>
-              <div class="switch">
-                <div class="count"><span id="number">01</span><i></i>06</div>
-                <button class="round prev" id="back" aria-label="上一个游戏">
-                  <svg><use href="#next" /></svg>
-                </button>
-                <button class="round" id="nextGame" aria-label="下一个游戏">
-                  <svg><use href="#next" /></svg>
-                </button>
-              </div>
-            </div>
-            <div id="rail" aria-label="选择游戏"></div>
-          </div>
+          <button class="preview still" id="preview">
+            <img id="poster" loading="lazy" src="posters/minute-vault.jpg" alt="" />
+            <span class="playIcon"
+              ><svg><use href="#play" /></svg
+            ></span>
+            <span id="take"></span><span id="duration" class="runtime"></span>
+          </button>
         </div>
         <noscript
           ><div class="fallback">
@@ -150,6 +211,83 @@
             <a href="https://dustward.saint-ridge.com/">逐尘路</a>
           </div></noscript
         >
+      </section>
+      <section id="lab">
+        <div class="wrap labPanel">
+          <a class="labStill" href="./lab.html#arm" aria-label="机械臂点灯"
+            ><img loading="lazy" src="art/arm.webp" alt="" width="1440" height="851" /><span
+              ><i></i>MuJoCo</span
+            ><svg><use href="#right" /></svg
+          ></a>
+          <div class="labText">
+            <div class="kicker"><i></i>PHYSICS LAB</div>
+            <h2 data-en="Physics Lab">物理实验室</h2>
+            <p
+              data-en="I turned three MuJoCo simulations into browser games. Try a robot arm, a tilting maze or a basketball shot. A fourth challenge uses recorded joint angles to explore timing."
+            >
+              我把三个 MuJoCo
+              仿真做成了小游戏。你可以试着控制机械臂、让钢珠过弯、从远处投篮。最后一关用的是录下来的关节角度，试着把两条曲线对齐。
+            </p>
+            <div class="labList">
+              <a href="./lab.html#arm"
+                ><span data-en="Robot Arm">机械臂点灯</span><svg><use href="#right" /></svg
+              ></a>
+              <a href="./lab.html#tilt"
+                ><span data-en="Tilt Maze">钢珠迷宫</span><svg><use href="#right" /></svg
+              ></a>
+              <a href="./lab.html#shot"
+                ><span data-en="Hoop Shot">三点投篮</span><svg><use href="#right" /></svg
+              ></a>
+              <a href="./lab.html#sync"
+                ><span data-en="Time Sync">时间对齐</span><svg><use href="#right" /></svg
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="research" class="wrap section">
+        <div class="section-head">
+          <div>
+            <div class="kicker"><i></i>RESEARCH &amp; ENGINEERING</div>
+            <h2 data-en="Research &amp; Engineering">技术与研究</h2>
+          </div>
+          <a class="inline" href="https://github.com/Siykt" target="_blank" rel="noopener"
+            ><svg><use href="#github" /></svg> GitHub <svg><use href="#out" /></svg
+          ></a>
+        </div>
+        <div class="topics">
+          <article>
+            <svg><use href="#book" /></svg>
+            <h3 data-en="Embodied AI">具身智能</h3>
+            <p
+              data-en="What did the camera see when the gripper closed? I align video, sensor readings and robot actions, then replay the motion in simulation."
+            >
+              机械爪合拢的瞬间，相机拍到了什么？我把视频、传感器读数和机械臂动作对齐，再在仿真里复现这次抓取。
+            </p>
+            <a class="inline" href="https://embodied-data.saint-ridge.com/" target="_blank" rel="noopener"
+              ><span data-en="Embodied AI Data Docs">具身智能数据文档</span><svg><use href="#out" /></svg
+            ></a>
+          </article>
+          <article>
+            <svg><use href="#stack" /></svg>
+            <h3 data-en="Data Engineering">数据工程</h3>
+            <p
+              data-en="I build real-time data pipelines in TypeScript and Python. I keep the raw events and their timestamps so I can reproduce an experiment later."
+            >
+              我用 TypeScript 和 Python
+              搭建实时数据管道。从设备采集到流式处理，我会留下原始事件和时间戳，方便之后重放同一次实验。
+            </p>
+          </article>
+          <article>
+            <svg><use href="#signal" /></svg>
+            <h3 data-en="Quantitative Strategies">量化策略</h3>
+            <p
+              data-en="I study prediction and weather markets. I replay order books with fees, latency and settlement rules, then test strategies on unseen data."
+            >
+              我研究预测市场和天气市场。回放订单簿时，我把手续费、延迟和结算规则算进去，再用策略没见过的数据检验结果。
+            </p>
+          </article>
+        </div>
       </section>
       <section id="films" class="wrap section">
         <div class="section-head">
@@ -166,54 +304,20 @@
         </div>
         <div id="gallery"></div>
         <button id="expand">
-          <span>查看全部 13 段</span><svg><use href="#more" /></svg>
+          <span>查看全部 16 段</span><svg><use href="#more" /></svg>
         </button>
-      </section>
-      <section id="about">
-        <div class="wrap aboutWrap">
-          <div class="aboutCopy">
-            <div class="kicker"><i></i><span>ABOUT ME</span></div>
-            <h2 data-en="I’m Saint Ridge.">我是 Saint Ridge</h2>
-            <p
-              data-en="I make independent games and work on data systems. I like building worlds around one rule. In The Thirteenth Minute, past attempts keep playing. In Before Sheathing, the way back is the sharpest part of the blade’s path."
-            >
-              我做独立游戏，也做数据系统。我喜欢从一条规则开始搭一个世界。在《第十三分钟》里，上一次失败的你会留下来帮忙。在《回鞘之前》里，一剑最危险的时刻，是它飞回你手里的时候。
-            </p>
-            <p
-              data-en="I also study embodied AI and quantitative strategies. In my MuJoCo lab you can steer a robot arm, roll a ball through a maze, shoot hoops and align two sensor signals."
-            >
-              游戏之外，我研究具身智能和量化策略。我把几段 MuJoCo 实验做成了小游戏。你可以控制机械臂、走钢珠迷宫、练习投篮，还可以给两路传感器信号对时。
-            </p>
-            <div class="aboutLinks">
-              <a href="./lab.html" class="inline"
-                ><span data-en="Physics Lab">进入实验室</span><svg><use href="#right" /></svg
-              ></a>
-              <a
-                href="https://embodied-data.saint-ridge.com/"
-                class="inline"
-                target="_blank"
-                rel="noopener"
-                ><span data-en="Embodied AI Data Docs">具身智能数据文档</span><svg><use href="#out" /></svg
-              ></a>
-            </div>
-          </div>
-          <div class="sigil" aria-hidden="true">
-            <div class="halo"></div>
-            <img src="ridge.svg" alt="" /><span>SAINT RIDGE</span>
-          </div>
-        </div>
       </section>
     </main>
     <footer>
       <div class="wrap foot">
-        <a class="brand" href="#games"
+        <a class="brand" href="#about"
           ><img src="ridge.svg" alt="" width="36" height="25" /><span>Saint Ridge</span></a
         >
         <small>© Saint Ridge</small>
         <a href="https://github.com/Siykt" class="gh" target="_blank" rel="noopener"
           ><svg><use href="#github" /></svg>GitHub<svg class="tiny"><use href="#out" /></svg
         ></a>
-        <a class="to-top round" href="#games" aria-label="回到顶部"
+        <a class="to-top round" href="#about" aria-label="回到顶部"
           ><svg><use href="#more" /></svg
         ></a>
       </div>
