@@ -325,11 +325,13 @@ nav a[aria-current]:after {
   text-shadow: 0 2px 16px #02060bbd;
 }
 .profile h1 {
-  font: 600 clamp(58px, 5.55vw, 111px)/1.22 var(--serif);
+  font: 600 clamp(40px, 4.45vw, 85px)/1.22 var(--serif);
   letter-spacing: -0.035em;
   margin: 19px 0 23px -0.035em;
 }
 .profile em {
+  word-spacing: 0.08em;
+  white-space: nowrap;
   color: var(--gold);
   font:
     italic 1.21em/1 Georgia,
@@ -1091,7 +1093,7 @@ html[lang='en'] .kicker {
 }
 html[lang='en'] .profile h1 {
   font-family: Georgia, serif;
-  font-size: clamp(66px, 6.2vw, 115px);
+  font-size: clamp(44px, 5vw, 92px);
 }
 html[lang='en'] .profile p {
   letter-spacing: 0;
@@ -1358,6 +1360,11 @@ html[lang='en'] .tile strong {
   html[lang='en'] .profile h1 {
     font-size: clamp(39px, 10.1vw, 58px);
     margin: 14px 0 16px -0.02em;
+  }
+  .profile h1 span {
+    display: block;
+    font-size: 0.68em;
+    margin-bottom: 5px;
   }
   .profile p,
   html[lang='en'] .profile p {
