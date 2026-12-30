@@ -659,20 +659,36 @@ html[lang='zh-Hans'] #games[data-game='blade'] #name {
   transform: rotate(180deg);
 }
 #rail {
+  --tile-gap: clamp(11px, 1.25vw, 28px);
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(114px, 1fr);
-  gap: clamp(11px, 1vw, 18px);
+  grid-auto-columns: calc((100% - 5 * var(--tile-gap)) / 6);
+  gap: var(--tile-gap);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 6px;
   scrollbar-width: none;
   margin: -6px;
   padding: 6px;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+#rail::-webkit-scrollbar {
+  display: none;
+}
+#rail.dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
 }
 .tile {
   min-width: 0;
+  scroll-snap-align: start;
+  cursor: inherit;
   position: relative;
   border-radius: 7px;
-  aspect-ratio: 1.32;
+  aspect-ratio: 1.72;
   background: #131a21;
   text-align: left;
   box-shadow: 0 8px 28px #0002;
@@ -1265,7 +1281,7 @@ html[lang='en'] .tile strong {
     font-size: 18px;
   }
   #rail {
-    gap: 10px;
+    --tile-gap: 10px;
   }
   .tile {
     aspect-ratio: 1.47;
@@ -1581,21 +1597,14 @@ html[lang='en'] .tile strong {
   }
   #rail {
     display: flex;
-    overflow-x: auto;
     gap: 13px;
     padding: 6px var(--outer) 10px;
     scroll-padding: 0 var(--outer);
     margin: 0 calc(-1 * var(--outer));
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  #rail::-webkit-scrollbar {
-    display: none;
   }
   .tile {
     width: clamp(120px, 35vw, 182px);
     flex: none;
-    scroll-snap-align: start;
     aspect-ratio: 1.58;
   }
   .tile strong {

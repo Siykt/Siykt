@@ -205,7 +205,7 @@ function buildRail() {
     button.innerHTML =
       '<span class="mask"><img src="art/' +
       g.id +
-      '-sm.webp" alt=""></span><strong>' +
+      '-sm.webp" alt="" draggable="false"></span><strong>' +
       T(g.title) +
       '</strong>'
     button.onclick = () => choose(i)
@@ -401,6 +401,29 @@ player.addEventListener('close', () => {
 })
 el('back').onclick = () => choose(current - 1)
 el('nextGame').onclick = () => choose(current + 1)
+// Touch and trackpads scroll natively. Capture mouse drags only after a small click tolerance.
+let railDrag
+rail.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button === 0)
+    railDrag = { id: e.pointerId, x: e.clientX, left: rail.scrollLeft }
+})
+rail.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== railDrag?.id) return
+  const dx = e.clientX - railDrag.x
+  if (!rail.hasPointerCapture(e.pointerId)) {
+    if (Math.abs(dx) < 5) return
+    rail.setPointerCapture(e.pointerId)
+    rail.classList.add('dragging')
+  }
+  rail.scrollLeft = railDrag.left - dx
+})
+function endRailDrag(e) {
+  if (e.pointerId !== railDrag?.id) return
+  railDrag = null
+  rail.classList.remove('dragging')
+}
+for (const event of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'])
+  rail.addEventListener(event, endRailDrag)
 el('filter').onchange = () => {
   const selected = games.find((g) => g.id === el('filter').value)
   window.trackRidge?.('film_filter', { game_id: selected?.slug || 'all' })
