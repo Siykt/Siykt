@@ -9,8 +9,8 @@ const url = (game) => 'https://' + game.slug + '.saint-ridge.com/'
 const symbol = (id) => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'
 const number = (n) => String(n).padStart(2, '0')
 const duration = (n) => Math.floor(n / 60) + ':' + number(n % 60)
-const titles = Array.from(document.querySelectorAll('[data-en]'))
-titles.forEach((t) => (t.dataset.zh = t.textContent))
+const titles = Array.from(document.querySelectorAll('[data-zh]'))
+titles.forEach((t) => (t.dataset.en = t.textContent))
 const strings = {
   scenes: ['切换背景作品', 'Choose a background'],
   menu: ['菜单', 'Menu'],
@@ -20,13 +20,13 @@ const strings = {
   filter: ['按游戏筛选', 'Filter by game'],
   closePlayer: ['关闭视频', 'Close player'],
 }
-let locale = 0,
+let locale = 1,
   current = 0,
   expanded = false,
   loadSeq = 0
 const T = (pair) => pair[locale]
 try {
-  locale = localStorage.getItem('ridge-language') === 'en' ? 1 : 0
+  if (localStorage.getItem('ridge-language') === 'zh') locale = 0
 } catch {}
 const data = games.map((g) => g.clips.map((c) => ({ game: g, id: c[0], length: c[1], label: c.slice(2) })))
 const library = [...data.map((list) => list[0]), ...data.flatMap((list) => list.slice(1))]
@@ -42,6 +42,8 @@ const art = el('stage')
 const sceneButtons = scenes.map((game, i) => {
   const button = document.createElement('button')
   button.type = 'button'
+  button.dataset.control = 'scene_select'
+  button.dataset.gameId = game.slug
   button.onclick = () => setScene(i)
   el('scenes').append(button)
   return button
@@ -50,6 +52,8 @@ function sceneLabels() {
   const game = scenes[sceneIndex]
   el('sceneName').textContent = T(game.title)
   el('sceneLink').href = url(game)
+  el('sceneLink').dataset.gameId = game.slug
+  el('cycle').dataset.control = paused ? 'slideshow_play' : 'slideshow_pause'
   sceneButtons.forEach((b, i) => {
     b.setAttribute('aria-label', T(scenes[i].title))
     b.setAttribute('aria-pressed', i === sceneIndex)
@@ -131,12 +135,20 @@ function alignRail(smooth) {
     })
   }
 }
-function choose(i, { update = true, animate = true } = {}) {
+function choose(i, { update = true, animate = true, input } = {}) {
   const changed = i !== current
   current = (i + games.length) % games.length
   const game = games[current]
   el('games').dataset.game = game.id
   const clip = data[current][0]
+  if (input) window.trackRidge?.('game_select', { game_id: game.slug, control_id: input, ui_area: 'games' })
+  el('back').dataset.gameId = games.at(current - 1).slug
+  el('nextGame').dataset.gameId = games[(current + 1) % games.length].slug
+  el('try').dataset.gameId = game.slug
+  for (const id of ['preview', 'watch']) {
+    el(id).dataset.gameId = game.slug
+    el(id).dataset.clipId = clip.id
+  }
   el('tip').textContent = T(game.tip)
   el('poster').src = 'posters/' + clip.id + '.jpg'
   el('preview').setAttribute('aria-label', T(['观看', 'Watch ']) + T(game.title) + ' · ' + T(clip.label))
@@ -178,6 +190,8 @@ function buildRail() {
   games.forEach((g, i) => {
     const button = document.createElement('button')
     button.className = 'tile'
+    button.dataset.control = 'game_tile'
+    button.dataset.gameId = g.slug
     button.innerHTML =
       '<span class="mask"><img src="art/' +
       g.id +
@@ -199,6 +213,9 @@ function gallery() {
   filtered.forEach((c) => {
     const item = document.createElement('button')
     item.className = 'film'
+    item.dataset.control = 'film_tile'
+    item.dataset.gameId = c.game.slug
+    item.dataset.clipId = c.id
     item.innerHTML =
       '<span class="still"><img loading="lazy" src="posters/' +
       c.id +
@@ -215,21 +232,56 @@ function gallery() {
     el('gallery').append(item)
   })
   el('expand').hidden = !!id
+  el('expand').dataset.control = expanded ? 'films_collapse' : 'films_expand'
   el('expand').setAttribute('aria-expanded', expanded)
   el('expand').firstElementChild.textContent = expanded
     ? T(['收起', 'Show fewer'])
     : T(['查看全部 ' + library.length + ' 段', 'View all ' + library.length + ' films'])
 }
+// Buffering and seeking can fire 'playing' repeatedly. Only count real play transitions.
+let playback
+function trackFilm(event) {
+  if (!playback || !player.open) return
+  window.trackRidge?.(event, {
+    game_id: playback.clip.game.slug,
+    clip_id: playback.clip.id,
+    video_current_time: Math.floor(video.currentTime),
+    video_duration: playback.clip.length,
+  })
+}
+video.addEventListener('playing', () => {
+  if (!playback || playback.playing) return
+  trackFilm(playback.started ? 'video_resume' : 'video_start')
+  playback.started = playback.playing = true
+})
+video.addEventListener('pause', () => {
+  if (!playback?.playing || video.ended) return
+  playback.playing = false
+  trackFilm('video_pause')
+})
+video.addEventListener('ended', () => {
+  if (!playback) return
+  trackFilm('video_complete')
+  playback.started = playback.playing = false
+})
 function showFilm(id) {
   const clip = library.find((c) => c.id === id)
   if (!clip) return
   el('filmName').textContent = T(clip.game.title)
   el('clipName').textContent = T(clip.label)
   el('filmTry').href = url(clip.game)
+  playback = { clip, started: false, playing: false, retried: false }
+  for (const control of [el('filmTry'), el('closePlayer')]) {
+    control.dataset.gameId = clip.game.slug
+    control.dataset.clipId = id
+  }
   el('queue').replaceChildren()
   const related = library.filter((c) => c.game.id === clip.game.id)
   for (const other of related) {
     const b = document.createElement('button')
+    b.dataset.control = 'film_queue'
+    b.dataset.gameId = other.game.slug
+    b.dataset.clipId = other.id
     b.innerHTML = T(other.label) + ' <span>' + duration(other.length) + '</span>'
     b.setAttribute('aria-pressed', other.id === id)
     b.onclick = () => showFilm(other.id)
@@ -237,7 +289,7 @@ function showFilm(id) {
   }
   el('error').hidden = true
   video.poster = 'posters/' + id + '.jpg'
-  video.src = 'films/' + id + '.mp4'
+  video.src = 'https://cdn.saint-ridge.com/films/v1/' + id + '.mp4'
   video.setAttribute('aria-label', T(clip.game.title) + ' · ' + T(clip.label))
   if (!player.open) player.showModal()
   schedule()
@@ -309,14 +361,27 @@ player.addEventListener('click', (e) => {
     player.close()
 })
 video.onerror = () => {
-  if (!video.getAttribute('src')) return
+  if (!player.open || !playback || !video.getAttribute('src')) return
+  // Retry a failed initial CDN connection once. Never restart a different or closed clip.
+  if (!playback.started && !playback.retried) {
+    const pending = playback
+    pending.retried = true
+    setTimeout(() => {
+      if (playback !== pending || !player.open) return
+      video.load()
+      video.play().catch(() => {})
+    }, 800)
+    return
+  }
+  trackFilm('video_error')
   el('error').hidden = false
   el('error').textContent = T([
-    '这段视频暂时无法载入。请检查网络或本地文件。',
-    'Unable to load this clip. Check your connection or local files.',
+    '这段视频暂时无法载入。请检查网络连接后重试。',
+    'Unable to load this clip. Check your connection and try again.',
   ])
 }
 player.addEventListener('close', () => {
+  playback = null
   schedule()
   video.pause()
   video.removeAttribute('src')
@@ -326,6 +391,8 @@ player.addEventListener('close', () => {
 el('back').onclick = () => choose(current - 1)
 el('nextGame').onclick = () => choose(current + 1)
 el('filter').onchange = () => {
+  const selected = games.find((g) => g.id === el('filter').value)
+  window.trackRidge?.('film_filter', { game_id: selected?.slug || 'all' })
   expanded = false
   gallery()
 }
@@ -348,7 +415,7 @@ window.addEventListener('keydown', (e) => {
     return
   if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     e.preventDefault()
-    choose(current + (e.key === 'ArrowLeft' ? -1 : 1))
+    choose(current + (e.key === 'ArrowLeft' ? -1 : 1), { input: 'keyboard' })
     if (rail.contains(e.target)) rail.children[current].focus({ preventScroll: true })
   }
 })
@@ -367,7 +434,8 @@ touch.addEventListener(
     if (!start) return
     const dx = e.changedTouches[0].clientX - start.clientX,
       dy = e.changedTouches[0].clientY - start.clientY
-    if (Math.abs(dx) > 48 && Math.abs(dx) > 1.7 * Math.abs(dy)) choose(current + (dx > 0 ? -1 : 1))
+    if (Math.abs(dx) > 48 && Math.abs(dx) > 1.7 * Math.abs(dy))
+      choose(current + (dx > 0 ? -1 : 1), { input: 'swipe' })
     start = null
   },
   { passive: true },

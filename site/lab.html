@@ -1,18 +1,27 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0a1015" />
     <meta
       name="description"
-      content="在浏览器里玩 MuJoCo。操纵机械臂、倾斜钢珠迷宫、挑战三点投篮，或给两路仿真记录对时。"
+      content="Play with MuJoCo in your browser. Guide a robot arm, tilt a maze, shoot hoops and align two recorded signals."
     />
-    <title>物理实验室 · Saint Ridge</title>
+    <title>Physics Lab · Saint Ridge</title>
+    <script>
+      window.dataLayer = window.dataLayer || []
+      function gtag() {
+        dataLayer.push(arguments)
+      }
+      gtag('js', new Date())
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PG6VT3GK"></script>
+    <script defer src="events.js?v=1"></script>
     <link rel="icon" href="ridge.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=saint-ridge" />
     <link rel="stylesheet" href="physics/lab.css" />
-    <script type="module" src="physics/lab.js"></script>
+    <script type="module" src="physics/lab.js?v=2"></script>
   </head>
   <body>
     <svg id="icons" aria-hidden="true">
@@ -48,16 +57,16 @@
       </defs>
     </svg>
     <header class="labwrap head">
-      <a class="brand" href="./"
+      <a data-control="brand" class="brand" href="./"
         ><img src="ridge.svg" alt="" width="55" height="40" /><span>Saint Ridge</span></a
       >
       <div class="utility">
         <a id="home" class="inline" href="./"
-          ><svg><use href="#arrow" /></svg><span data-en="Home">返回官网</span></a
+          ><svg><use href="#arrow" /></svg><span data-zh="返回官网">Home</span></a
         >
         <span class="sep"></span>
-        <button id="lang">
-          <svg><use href="#globe" /></svg><span>EN</span>
+        <button id="lang" aria-label="切换到中文">
+          <svg><use href="#globe" /></svg><span>中</span>
         </button>
       </div>
     </header>
@@ -65,28 +74,28 @@
       <div class="intro">
         <div>
           <div class="eyebrow">MuJoCo <i></i> PLAYGROUND</div>
-          <h1 data-en="Physics Lab">物理实验室</h1>
+          <h1 data-zh="物理实验室">Physics Lab</h1>
         </div>
         <div class="progress">
-          <svg><use href="#award" /></svg><span data-en="Cleared">已通关</span><b id="count">0 / 4</b>
+          <svg><use href="#award" /></svg><span data-zh="已通关">Cleared</span><b id="count">0 / 4</b>
         </div>
       </div>
       <div class="missions">
-        <a href="#arm"
+        <a data-control="mission" href="#arm"
           ><svg><use href="#armIcon" /></svg>
-          <div><small>01</small><strong data-en="Robot Arm">机械臂点灯</strong></div></a
+          <div><small>01</small><strong data-zh="机械臂点灯">Robot Arm</strong></div></a
         >
-        <a href="#tilt"
+        <a data-control="mission" href="#tilt"
           ><svg><use href="#tiltIcon" /></svg>
-          <div><small>02</small><strong data-en="Tilt Maze">钢珠迷宫</strong></div></a
+          <div><small>02</small><strong data-zh="钢珠迷宫">Tilt Maze</strong></div></a
         >
-        <a href="#shot"
+        <a data-control="mission" href="#shot"
           ><svg><use href="#shotIcon" /></svg>
-          <div><small>03</small><strong data-en="Hoop Shot">三点投篮</strong></div></a
+          <div><small>03</small><strong data-zh="三点投篮">Hoop Shot</strong></div></a
         >
-        <a href="#sync"
+        <a data-control="mission" href="#sync"
           ><svg><use href="#syncIcon" /></svg>
-          <div><small>04</small><strong data-en="Time Sync">时间对齐</strong></div></a
+          <div><small>04</small><strong data-zh="时间对齐">Time Sync</strong></div></a
         >
       </div>
       <div class="console">
@@ -99,8 +108,8 @@
           </div>
           <div id="feedback" role="status"></div>
           <div id="loading" class="layer">
-            <span class="spinner"></span><span id="status">正在加载物理引擎…</span
-            ><button class="primary" id="retry" hidden data-en="Reload">重新加载</button>
+            <span class="spinner"></span><span id="status">Loading physics…</span
+            ><button class="primary" id="retry" hidden data-zh="重新加载">Reload</button>
           </div>
           <div class="layer" id="victory" hidden>
             <svg><use href="#award" /></svg>
@@ -115,14 +124,14 @@
           <div class="line title">
             <span id="number"></span
             ><button id="restart">
-              <svg><use href="#again" /></svg><span data-en="Restart">重新开始</span>
+              <svg><use href="#again" /></svg><span data-zh="重新开始">Restart</span>
             </button>
           </div>
           <h2 id="name"></h2>
           <p id="task"></p>
           <div class="line meter">
             <div><small id="metricLabel"></small><b id="metric"></b></div>
-            <div><small data-en="Personal best">本机最佳</small><b id="best"></b></div>
+            <div><small data-zh="本机最佳">Personal best</small><b id="best"></b></div>
           </div>
           <fieldset id="controls" disabled>
             <div id="sliders"></div>
@@ -136,13 +145,13 @@
         <span id="info"></span>
         <a
           class="inline"
-          href="https://embodied-data.saint-ridge.com/"
+          data-control="docs" href="https://embodied-data.saint-ridge.com/"
           target="_blank"
           rel="noopener"
-          ><span data-en="Embodied AI Data Docs">具身智能数据文档</span><svg><use href="#arrow" /></svg
+          ><span data-zh="具身智能数据文档">Embodied AI Data Docs</span><svg><use href="#arrow" /></svg
         ></a>
       </div>
-      <noscript>请启用 JavaScript 进入实验室。</noscript>
+      <noscript>Enable JavaScript to enter the lab.</noscript>
     </main>
   </body>
 </html>

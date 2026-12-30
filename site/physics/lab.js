@@ -7,11 +7,11 @@ const write = (id, value) => {
 }
 const ids = ['arm', 'tilt', 'shot', 'sync']
 const routes = [...document.querySelectorAll('.missions a')]
-const labels = [...document.querySelectorAll('[data-en]')].map((node) => [node, node.textContent])
-let en = false
+const labels = [...document.querySelectorAll('[data-zh]')].map((node) => [node, node.textContent])
+let en = true
 const best = {}
 try {
-  en = localStorage.getItem('ridge-language') === 'en'
+  en = localStorage.getItem('ridge-language') !== 'zh'
   for (const id of ids) best[id] = Number(localStorage.getItem('ridge-lab-1-' + id)) || 0
 } catch {}
 const tr = (zh, english) => (en ? english : zh)
@@ -102,6 +102,13 @@ const timeMode = () => current === 'tilt' || current === 'arm'
 const unit = (value) =>
   timeMode() ? value.toFixed(2) + ' s' : value + tr(' 次', value === 1 ? ' try' : ' tries')
 const state = () => world?.state
+// Start on the first move of each attempt, not on navigation, loading or translation.
+let attempted = false
+function beginAttempt() {
+  if (attempted) return
+  attempted = true
+  window.trackRidge?.('challenge_start', { challenge_id: current })
+}
 const offsets = { up: [0, 1], left: [-1, 0], down: [0, -1], right: [1, 0] }
 const keyMap = {
   ArrowLeft: 'left',
@@ -115,6 +122,7 @@ const keyMap = {
 }
 const dpad = Object.keys(offsets).map((dir, i) => {
   const btn = document.createElement('button')
+  btn.dataset.control = 'tilt_' + dir
   btn.innerHTML = '<svg style="transform:rotate(' + [-90, 180, 90, 0][i] + 'deg)"><use href="#arrow"/></svg>'
   btn.onpointerdown = (e) => {
     if (!world || state().complete) return
@@ -143,7 +151,10 @@ function tilt() {
     dpad[i].classList.toggle('on', active)
     if (active) offsets[dir].forEach((v, j) => (s.params[j] += v))
   })
-  if (directions.size) s.started = true
+  if (directions.size) {
+    beginAttempt()
+    s.started = true
+  }
 }
 function release() {
   pressed.clear()
@@ -165,7 +176,7 @@ function instruction() {
   const index = ids.indexOf(current)
   const mission = missions[current]
   document.documentElement.lang = en ? 'en' : 'zh-Hans'
-  labels.forEach(([node, zh]) => (node.textContent = en ? node.dataset.en : zh))
+  labels.forEach(([node, english]) => (node.textContent = en ? english : node.dataset.zh))
   document.title =
     routes[index].querySelector('strong').textContent +
     ' · ' +
@@ -192,6 +203,7 @@ function instruction() {
   el('pad').hidden = current !== 'tilt'
   dpad.forEach((b, i) => b.setAttribute('aria-label', tr('上左下右'[i], Object.keys(offsets)[i])))
   el('action').hidden = timeMode()
+  el('action').dataset.control = current === 'sync' ? 'check_alignment' : 'shoot'
   write('action', current === 'sync' ? tr('校验对齐', 'Check alignment') : tr('投篮', 'Shoot'))
   const sliders = el('sliders')
   sliders.replaceChildren()
@@ -213,6 +225,7 @@ function instruction() {
     input.oninput = () => {
       const s = state()
       if (!s || s.complete) return
+      beginAttempt()
       s.params[i] = Number(input.value)
       if (current === 'arm') s.started = true
       if (current === 'sync') {
@@ -306,6 +319,11 @@ function showVictory() {
       } catch {}
     }
     finished = true
+    window.trackRidge?.('challenge_complete', {
+      challenge_id: current,
+      ...(timeMode() ? { time_seconds: Number(score.toFixed(2)) } : { attempts: score }),
+      personal_best: improved ? 1 : 0,
+    })
   }
   progress()
   release()
@@ -325,6 +343,7 @@ function showVictory() {
 }
 function action() {
   if (!world || state().complete || el('controls').disabled) return
+  beginAttempt()
   if (current === 'shot') {
     world.launch()
     el('controls').disabled = true
@@ -343,6 +362,7 @@ async function start() {
   world = null
   current = ids.find((id) => location.hash === '#' + id) || 'arm'
   lag = previous = cue = flashUntil = 0
+  attempted = false
   finished = false
   el('victory').hidden = true
   el('loading').hidden = false
@@ -380,6 +400,7 @@ async function start() {
   } catch (error) {
     if (token !== epoch) return
     console.error(error)
+    window.trackRidge?.('challenge_error', { challenge_id: current })
     world?.dispose()
     world = null
     document.querySelector('.spinner').hidden = true
@@ -416,6 +437,7 @@ function frame(now) {
 }
 function point(e) {
   if (!drag || e.pointerId !== drag.id || !world || state().complete) return
+  beginAttempt()
   const s = state()
   const bounds = el('world').getBoundingClientRect()
   if (current === 'arm') {

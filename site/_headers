@@ -1,7 +1,5 @@
 /art/*
   Cache-Control: public, max-age=604800
-/films/*
-  Cache-Control: public, max-age=604800
 /posters/*
   Cache-Control: public, max-age=604800
 /fonts/*

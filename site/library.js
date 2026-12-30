@@ -1,5 +1,5 @@
 // Localized strings are [Chinese, English]. The first clip is also the featured gameplay preview.
-// Clip IDs correspond to the matching files in films/ and posters/.
+// Clip IDs correspond to the MP4s in R2 (films/v1/) and local thumbnails in posters/.
 const games = [
   {
     id: 'minute',
