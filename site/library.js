@@ -66,7 +66,7 @@ const games = [
     ],
     clips: [
       ['mimic-ambush', 39, '选房设伏与遗物连锁', 'Ambush rooms and relic chains'],
-      ['mimic-party', 16, '四人连吞', 'Four adventurers for dinner'],
+      ['mimic-feast', 16, '四人连吞', 'Four adventurers for dinner'],
     ],
   },
   {
