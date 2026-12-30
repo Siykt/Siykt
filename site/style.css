@@ -1,6 +1,6 @@
 @font-face {
   font-family: RidgeSerif;
-  src: url(fonts/title.ttf) format('truetype');
+  src: url(fonts/title.ttf?v=games-9) format('truetype');
   font-display: swap;
   font-weight: 600;
 }
@@ -265,7 +265,18 @@ nav a[aria-current]:after {
 .stage img.show {
   animation: appear 1.2s ease-out both;
 }
+#stage img[src*='hush'] {
+  mask-image: linear-gradient(0deg, transparent 7%, #000 20%);
+}
 @media (min-width: 761px) {
+  #stage img[src*='hush'] {
+    mask-image: linear-gradient(90deg, transparent 31%, #000 53%),
+      linear-gradient(0deg, transparent 8%, #000 22%);
+    mask-composite: intersect;
+  }
+  #stage img[src*='deity'] {
+    mask-image: linear-gradient(90deg, #0002 28%, #0004 44%, #000 72%);
+  }
   #stage img[src*='blade'] {
     mask-image: linear-gradient(90deg, #0008 0%, #0008 39%, #000 62%);
   }
@@ -610,6 +621,9 @@ html[lang='zh-Hans'] #games[data-game='blade'] #name {
   color: var(--gold);
   font-size: 16px;
 }
+#total {
+  font-weight: inherit;
+}
 .count i {
   width: 85px;
   background: #ffffff41;
@@ -621,7 +635,7 @@ html[lang='zh-Hans'] #games[data-game='blade'] #name {
   content: '';
   height: 100%;
   background: var(--gold);
-  width: var(--progress, 16.66%);
+  width: var(--progress, 11.11%);
   position: absolute;
   transition: width 0.4s;
 }
@@ -646,14 +660,19 @@ html[lang='zh-Hans'] #games[data-game='blade'] #name {
 }
 #rail {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(11px, 1.25vw, 28px);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(114px, 1fr);
+  gap: clamp(11px, 1vw, 18px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: -6px;
+  padding: 6px;
 }
 .tile {
   min-width: 0;
   position: relative;
   border-radius: 7px;
-  aspect-ratio: 1.72;
+  aspect-ratio: 1.32;
   background: #131a21;
   text-align: left;
   box-shadow: 0 8px 28px #0002;
@@ -682,6 +701,13 @@ html[lang='zh-Hans'] #games[data-game='blade'] #name {
   transition:
     transform 0.45s ease-out,
     filter 0.4s;
+}
+.tile img {
+  object-position: 77% center;
+}
+.tile[data-game-id='hg'] img {
+  scale: 1.3;
+  transform-origin: 94% 52%;
 }
 .tile strong {
   position: absolute;
@@ -1257,6 +1283,10 @@ html[lang='en'] .tile strong {
   }
 }
 @media (min-width: 761px) and (max-width: 830px) {
+  .meta {
+    gap: 9px;
+    letter-spacing: 0.01em;
+  }
   nav a {
     font-size: 13px;
   }
@@ -1342,6 +1372,12 @@ html[lang='en'] .tile strong {
   .stage img {
     object-position: var(--mob, 79%) 35%;
   }
+  /* Keep the title menu outside the viewport while centering the cat. */
+  #stage img[src*='hush'] {
+    min-height: 103vw;
+    top: 50%;
+    transform: translateY(-50%);
+  }
   .tint {
     background: linear-gradient(
       to bottom,
@@ -1379,10 +1415,12 @@ html[lang='en'] .tile strong {
     margin-top: 3px;
   }
   #scenes {
-    gap: 4px;
+    gap: 3px;
+    flex: 1;
   }
   #scenes button {
-    width: 17px;
+    width: auto;
+    flex: 1;
   }
   .version {
     font-size: 11px;
@@ -1390,10 +1428,12 @@ html[lang='en'] .tile strong {
   }
   .sceneStrip {
     gap: 4px;
+    width: min(60%, 300px);
   }
   #sceneLink {
     font-size: 12px;
     gap: 5px;
+    white-space: nowrap;
   }
   #sceneLink svg:first-child {
     display: none;
@@ -1688,6 +1728,31 @@ html[lang='en'] .tile strong {
     max-width: 34vw;
   }
 }
+@media (max-width: 524px) {
+  .sceneControls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .sceneStrip {
+    display: contents;
+  }
+  #scenes {
+    grid-column: 1 / -1;
+    gap: 6px;
+  }
+  #scenes button {
+    height: 28px;
+  }
+  #cycle {
+    margin-left: -10px;
+  }
+  #sceneLink {
+    min-height: 36px;
+  }
+  .profile {
+    padding-bottom: 16px;
+  }
+}
 @media (max-width: 390px) {
   .brand {
     font-size: 15px;
@@ -1776,12 +1841,6 @@ html[lang='en'] .tile strong {
   .profile h1,
   html[lang='en'] .profile h1 {
     font-size: 34px;
-  }
-  #scenes button {
-    width: 12px;
-  }
-  #sceneLink span {
-    display: none;
   }
   #research .section-head .inline svg:first-child {
     display: none;

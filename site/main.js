@@ -28,10 +28,20 @@ const T = (pair) => pair[locale]
 try {
   if (localStorage.getItem('ridge-language') === 'zh') locale = 0
 } catch {}
-const data = games.map((g) => g.clips.map((c) => ({ game: g, id: c[0], length: c[1], label: c.slice(2) })))
-const library = [...data.map((list) => list[0]), ...data.flatMap((list) => list.slice(1))]
+const data = games.map((game) =>
+  game.clips.map(([id, length, zh, en, key = 'films/v1/' + id + '.mp4']) => ({
+    game,
+    id,
+    length,
+    label: [zh, en],
+    key,
+  })),
+)
+const featured = data.map(([first]) => first)
+const library = [...featured, ...data.flatMap((list) => list.slice(1))]
+el('total').textContent = number(games.length)
 // The cover cycles independently of the selected game. Load only the next illustration.
-const scenes = ['dust', 'minute', 'harbor', 'blade', 'rift', 'mimic'].map((id) =>
+const scenes = ['dust', 'hush', 'drift', 'minute', 'harbor', 'deity', 'blade', 'rift', 'mimic'].map((id) =>
   games.find((game) => game.id === id),
 )
 let sceneIndex = 0,
@@ -208,7 +218,7 @@ function gallery() {
     ? library.filter((c) => c.game.id === id)
     : expanded
       ? library
-      : library.slice(0, games.length)
+      : featured
   el('gallery').replaceChildren()
   filtered.forEach((c) => {
     const item = document.createElement('button')
@@ -231,7 +241,7 @@ function gallery() {
     item.onclick = () => showFilm(c.id)
     el('gallery').append(item)
   })
-  el('expand').hidden = !!id
+  el('expand').hidden = !!id || featured.length === library.length
   el('expand').dataset.control = expanded ? 'films_collapse' : 'films_expand'
   el('expand').setAttribute('aria-expanded', expanded)
   el('expand').firstElementChild.textContent = expanded
@@ -289,7 +299,7 @@ function showFilm(id) {
   }
   el('error').hidden = true
   video.poster = 'posters/' + id + '.jpg'
-  video.src = 'https://cdn.saint-ridge.com/films/v1/' + id + '.mp4'
+  video.src = 'https://cdn.saint-ridge.com/' + clip.key
   video.setAttribute('aria-label', T(clip.game.title) + ' · ' + T(clip.label))
   if (!player.open) player.showModal()
   schedule()
@@ -309,7 +319,7 @@ function language() {
   el('lang').setAttribute('aria-label', locale ? '切换到中文' : 'Switch to English')
   const old = el('filter').value
   el('filter').replaceChildren(new Option(T(['全部游戏', 'All games']), ''))
-  games.forEach((g) => el('filter').append(new Option(T(g.title), g.id)))
+  featured.forEach(({ game }) => el('filter').append(new Option(T(game.title), game.id)))
   el('filter').value = old
   buildRail()
   choose(current, { animate: false, update: false })
@@ -333,7 +343,8 @@ function scrollState() {
   el('top').classList.toggle('scrolled', scrollY > 26)
 }
 function route() {
-  const i = games.findIndex((g) => g.slug === location.hash.slice(1))
+  const key = location.hash.slice(1)
+  const i = games.findIndex((g) => g.slug === key || g.aliases?.includes(key))
   if (i >= 0) {
     choose(i, { animate: false, update: false })
     el('games').scrollIntoView({ block: 'start', behavior: 'instant' })

@@ -1,6 +1,84 @@
 // Localized strings are [Chinese, English]. The first clip is also the featured gameplay preview.
-// Clip IDs correspond to the MP4s in R2 (films/v1/) and local thumbnails in posters/.
+// Clip fields: poster ID, seconds, Chinese label, English label, optional R2 key (defaults to films/v1/<id>.mp4).
 const games = [
+  {
+    id: 'drift',
+    slug: 'driftdeck',
+    version: '0.6.1',
+    position: '80%',
+    mobile: '88%',
+    title: ['星屑货舱', 'Driftdeck'],
+    genre: ['叠牌经营', 'Card stacking'],
+    theme: ['第一束光', 'First Light'],
+    hook: [
+      '「如果能听见，请朝我们闪两下灯！」\n把一舱零件叠成工坊，修好绞盘，把迷失在星云里的听潮号拖回家。',
+      '“If you can hear us, flash your lights twice!” Stack cards to build a workshop, repair your winch and tow a lost ship out of the nebula.',
+    ],
+    tip: [
+      '出发前选光帆，白天就能自动发电。把能量芯拖到引航灯上，给听潮号回信。',
+      'Pick the solar sail for hands-free power in daylight. Drag an energy core onto the beacon to send a flash.',
+    ],
+    clips: [
+      [
+        'driftdeck-flywheel',
+        58,
+        '飞轮供电，点灯救援',
+        'A flywheel and two flashes',
+        'driftdeck/videos/Driftdeck-0.6-Flywheel.mp4',
+      ],
+      [
+        'driftdeck-workshop',
+        143,
+        '两次首航，搭起自动工坊',
+        'Two voyages and an automated workshop',
+        'driftdeck/videos/Driftdeck-0.6-Workshop.mp4',
+      ],
+    ],
+  },
+  {
+    id: 'hush',
+    slug: 'hg',
+    aliases: ['hushgill'],
+    version: '0.8.1',
+    position: '70%',
+    mobile: '72%',
+    title: ['息隙', 'Hushgill'],
+    genre: ['潜行探索', 'Stealth adventure'],
+    theme: ['云海悬坝', 'Sky dam'],
+    hook: [
+      '整座悬坝都在呼吸。\n带白猫哈吉米沿索道穿过云海，吃下三颗风籽，在最后一阵反喷前抓牢钢索。',
+      'The dam takes a breath. Somewhere above the clouds, a white cat needs three golden seeds and a cable to cling to when the wind reverses.',
+    ],
+    tip: [
+      '听见刮擦声，按 F 把响壳扔向岔路。风起时，靠近缠黄绳的钢索按 E 抓紧。',
+      'Press F to toss a shell and lure hunters away. When the wind rises, press E by a yellow-wrapped cable to hold on.',
+    ],
+    clips: [['hushgill', 26, '从风井到天鳃', 'From the wind shaft to the Sky Gill']],
+  },
+  {
+    id: 'deity',
+    slug: 'goodle-deity',
+    aliases: ['doodle-deity', 'emberhold'],
+    version: '0.8.0',
+    position: '78%',
+    mobile: '85%',
+    title: ['神来一指', 'Doodle Deity'],
+    genre: ['经营塔防', 'Tower defense'],
+    theme: ['涂鸦神话', 'Mythology'],
+    hook: [
+      '宙斯赊账打雷，得墨忒耳拿麦田喂巨蝗。\n挑一位神明，经营三十块地，守住十二波怪潮。',
+      'Zeus buys lightning on credit. Demeter feeds her wheat to a giant locust. Pick a god and keep your little kingdom standing for twelve waves.',
+    ],
+    tip: [
+      '选得墨忒耳，在沃土上种麦。按 Q 加速生产，等怪物挤到城墙下再按 G 放出巨蝗。',
+      'As Demeter, plant wheat on fertile soil. Press Q to speed up the harvest, then G to unleash the locust when enemies crowd the wall.',
+    ],
+    clips: [
+      ['doodle-deity', 30, '从第一座工厂到怪潮压境', 'Factories and the first siege'],
+      ['doodle-deity-builds', 32, '工厂布局与炮火连锁', 'Factory layouts and chain fire'],
+      ['doodle-deity-items', 33, '道具叠加与闪电齐射', 'Stacking items and lightning volleys'],
+    ],
+  },
   {
     id: 'minute',
     slug: 'thirteenth-minute',

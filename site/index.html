@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#0a1015" />
     <meta
       name="description"
-      content="Saint Ridge builds indie games and data systems. Play six browser games, try the MuJoCo physics lab and explore research in embodied AI and quantitative strategies."
+      content="Saint Ridge builds indie games and data systems. Play nine browser games, try the MuJoCo physics lab and explore research in embodied AI and quantitative strategies."
     />
     <meta property="og:title" content="Saint Ridge" />
     <meta
       property="og:description"
-      content="Play six of my indie games and try the interactive MuJoCo physics lab in your browser."
+      content="Play nine of my indie games and try the interactive MuJoCo physics lab in your browser."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://saint-ridge.com/" />
@@ -34,9 +34,9 @@
     <script defer src="events.js?v=1"></script>
     <link rel="icon" href="ridge.svg" />
     <link rel="preload" href="art/dust.webp" as="image" />
-    <link rel="stylesheet" href="style.css?v=saint-ridge" />
-    <script src="library.js?v=2" defer></script>
-    <script src="main.js?v=2" defer></script>
+    <link rel="stylesheet" href="style.css?v=games-9" />
+    <script src="library.js?v=3" defer></script>
+    <script src="main.js?v=3" defer></script>
   </head>
   <body>
     <svg id="icons" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
@@ -169,7 +169,7 @@
             <h2 id="works" data-zh="独立游戏">Indie Games</h2>
           </div>
           <div class="switch">
-            <div class="count"><span id="number">01</span><i></i>06</div>
+            <div class="count"><span id="number">01</span><i></i><b id="total">09</b></div>
             <button class="round prev" id="back" aria-label="Previous game">
               <svg><use href="#next" /></svg>
             </button>
@@ -183,9 +183,9 @@
           <div class="focus">
             <div class="copy" id="copy" aria-live="polite" aria-atomic="true">
               <div class="meta" id="meta"></div>
-              <h3 id="name">The Thirteenth Minute</h3>
-              <div id="alias">第十三分钟</div>
-              <p id="hook">Twelve minutes to steal the sun. Let your past self draw the guards away, then use their shadow to vault into the treasury.</p>
+              <h3 id="name">Driftdeck</h3>
+              <div id="alias">星屑货舱</div>
+              <p id="hook">“If you can hear us, flash your lights twice!” Stack cards to build a workshop, repair your winch and tow a lost ship out of the nebula.</p>
               <p class="tryTip">
                 <svg><use href="#bulb" /></svg><span id="tip"></span>
               </p>
@@ -193,7 +193,7 @@
             <div class="ctas">
               <a
                 class="btn gold"
-                href="https://thirteenth-minute.saint-ridge.com/"
+                href="https://driftdeck.saint-ridge.com/"
                 id="try"
                 target="_blank"
                 rel="noopener"
@@ -205,7 +205,7 @@
             </div>
           </div>
           <button class="preview still" id="preview">
-            <img id="poster" loading="lazy" src="posters/minute-vault.jpg" alt="" />
+            <img id="poster" loading="lazy" src="posters/driftdeck-flywheel.jpg" alt="" />
             <span class="playIcon"
               ><svg><use href="#play" /></svg
             ></span>
@@ -214,7 +214,10 @@
         </div>
         <noscript
           ><div class="fallback">
-            More games  <a href="https://neon-rift.saint-ridge.com/">Neon Rift</a>　
+            More games  <a href="https://hg.saint-ridge.com/">Hushgill</a>
+            <a href="https://goodle-deity.saint-ridge.com/">Doodle Deity</a>
+            <a href="https://thirteenth-minute.saint-ridge.com/">The Thirteenth Minute</a>
+            <a href="https://neon-rift.saint-ridge.com/">Neon Rift</a>　
             <a href="https://hungry-mimic.saint-ridge.com/">Hungry Mimic</a>　
             <a href="https://before-sheathing.saint-ridge.com/">Before Sheathing</a>　
             <a href="https://zero-harbor.saint-ridge.com/">Zero Harbor</a>　
@@ -304,7 +307,7 @@
         </div>
         <div id="gallery"></div>
         <button id="expand">
-          <span>View all 16 films</span><svg><use href="#more" /></svg>
+          <span>View all films</span><svg><use href="#more" /></svg>
         </button>
       </section>
     </main>
